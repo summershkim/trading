@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#060d18">
+<title>트레이딩 AI 비서</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#060d18;--panel:#0b1623;--border:#0d2137;--accent:#0ea5e9;--green:#00d97e;--red:#f03e3e;--text:#c9d8e8;--dim:#3d5a73;--bright:#eef4f9;--mono:'JetBrains Mono',monospace}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;overflow:hidden}
+button,input,textarea,select{font-family:'Noto Sans KR',sans-serif}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+#header{background:var(--panel);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+#logo{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#06b6d4);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+#title h1{font-size:14px;font-weight:900;color:var(--bright)}
+#title p{font-size:9px;color:var(--dim);font-family:var(--mono);letter-spacing:1px}
+#settings-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--dim);font-size:16px;cursor:pointer;margin-left:auto}
+#market-bar{background:#050b14;border-bottom:1px solid var(--border);padding:5px 0;overflow:hidden;white-space:nowrap;flex-shrink:0}
+#market-scroll{display:inline-flex;animation:scroll 25s linear infinite}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.mi{display:inline-flex;align-items:center;gap:6px;padding:0 20px;font-size:11px;font-family:var(--mono)}
+.mn{color:var(--dim)}.mv{color:var(--bright);font-weight:700}.up{color:var(--green)}.dn{color:var(--red)}
+#tabs{display:flex;background:var(--panel);border-bottom:1px solid var(--border);flex-shrink:0}
+.tab{flex:1;padding:10px 0;border:none;background:transparent;color:var(--dim);font-size:12px;font-weight:700;cursor:pointer;border-bottom:2px solid transparent}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+#content{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.tc{display:none;flex:1;flex-direction:column;overflow:hidden}
+.tc.active{display:flex}
+#stock-search{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--border);flex-shrink:0}
+#stock-input{flex:1;padding:8px 11px;background:#040c15;border:1px solid var(--border);border-radius:8px;color:var(--bright);font-size:13px;outline:none}
+#stock-input::placeholder{color:var(--dim)}
+#stock-btn{padding:8px 14px;border-radius:8px;border:none;background:var(--accent);color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+#quick-btns{padding:8px 12px;display:flex;gap:6px;overflow-x:auto;flex-shrink:0;border-bottom:1px solid var(--border)}
+#quick-btns::-webkit-scrollbar{height:0}
+.qb{flex-shrink:0;padding:6px 12px;border-radius:16px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:11px;cursor:pointer;white-space:nowrap}
+#messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.msg{display:flex;gap:8px}.msg.user{justify-content:flex-end}
+.av{width:26px;height:26px;border-radius:6px;background:linear-gradient(135deg,var(--accent),#06b6d4);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;margin-top:2px}
+.bubble{max-width:80%;padding:10px 13px;border-radius:12px;font-size:13px;line-height:1.75;white-space:pre-wrap}
+.bubble.ai{background:var(--panel);border:1px solid var(--border);color:var(--bright);border-top-left-radius:3px}
+.bubble.user{background:linear-gradient(135deg,#0ea5e9cc,#0369a1cc);color:#fff;border-top-right-radius:3px}
+.cursor{display:inline-block;width:2px;height:13px;background:var(--accent);margin-left:2px;animation:blink .8s infinite;vertical-align:middle}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+#empty{margin:auto;text-align:center;padding:20px}
+#empty .ei{font-size:36px;margin-bottom:10px}
+#empty h2{font-size:14px;color:var(--bright);margin-bottom:6px}
+#empty p{font-size:11px;color:var(--dim);line-height:1.7}
+#input-bar{padding:10px 12px;border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0;background:var(--panel)}
+#chat-input{flex:1;padding:10px 13px;background:#040c15;border:1px solid var(--border);border-radius:10px;color:var(--bright);font-size:13px;outline:none}
+#chat-input::placeholder{color:var(--dim)}
+#send-btn{width:42px;height:42px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-size:16px;cursor:pointer;flex-shrink:0}
+#send-btn:disabled{background:var(--border);color:var(--dim)}
+#strategy-wrap{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.sc{background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.sh{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.st{font-size:13px;font-weight:700;color:var(--bright)}
+.stag{font-size:10px;padding:2px 8px;border-radius:10px;font-family:var(--mono)}
+.th{background:#f03e3e22;color:var(--red);border:1px solid #f03e3e44}
+.tm{background:#f5a62322;color:#f5a623;border:1px solid #f5a62344}
+.tl{background:#00d97e22;color:var(--green);border:1px solid #00d97e44}
+.sb{padding:0 14px 12px;font-size:12px;line-height:1.8;color:var(--text);display:none}
+.sb.open{display:block}
+.sr{display:flex;gap:6px;margin-top:6px}
+.sl{font-size:10px;color:var(--dim);font-family:var(--mono);min-width:50px;padding-top:1px}
+.sv{font-size:12px;color:var(--text)}
+.aab{margin-top:10px;width:100%;padding:8px;border-radius:7px;border:none;background:linear-gradient(135deg,var(--accent),#06b6d4);color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+#journal-wrap{flex:1;overflow-y:auto;padding:12px}
+.fl{font-size:10px;color:var(--dim);font-family:var(--mono);letter-spacing:1px;margin-bottom:4px}
+.fi{width:100%;padding:9px 11px;background:#040c15;border:1px solid var(--border);border-radius:7px;color:var(--bright);font-size:13px;outline:none}
+.fi::placeholder{color:var(--dim)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+#pnl-preview{background:#040c15;border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+#pnl-val{font-size:16px;font-weight:900;font-family:var(--mono);color:var(--dim)}
+#sub-journal{width:100%;padding:12px;border-radius:9px;border:none;background:linear-gradient(135deg,var(--accent),#06b6d4);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+#sub-journal:disabled{background:var(--border);color:var(--dim)}
+#fb-box{margin-top:12px;background:#040c15;border:1px solid #0ea5e944;border-radius:10px;padding:14px;display:none}
+#fb-title{font-size:11px;font-weight:800;color:var(--accent);letter-spacing:1px;margin-bottom:10px}
+#fb-text{font-size:12px;line-height:1.9;white-space:pre-wrap;color:var(--text)}
+#stats-wrap{flex:1;overflow-y:auto;padding:12px}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.scard{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center}
+.sicon{font-size:20px;margin-bottom:6px}
+.sval{font-size:18px;font-weight:900;font-family:var(--mono)}
+.slbl{font-size:10px;color:var(--dim);margin-top:3px;letter-spacing:1px}
+.tr{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--border)}
+.tn{font-size:13px;font-weight:700;color:var(--bright)}
+.td{font-size:10px;color:var(--dim);margin-top:2px}
+.tp{text-align:right;font-family:var(--mono);font-size:13px;font-weight:700}
+.tpc{font-size:10px}
+.el{text-align:center;padding:30px;color:var(--dim);font-size:12px}
+#modal{display:none;position:fixed;inset:0;background:#000a;z-index:100;align-items:flex-end}
+#modal.open{display:flex}
+#sheet{background:var(--panel);border-top:1px solid var(--border);border-radius:16px 16px 0 0;padding:20px 16px;width:100%}
+#sheet h2{font-size:15px;font-weight:900;color:var(--bright);margin-bottom:16px}
+.kh{font-size:11px;color:var(--dim);line-height:1.7;margin-bottom:14px}
+.kh a{color:var(--accent)}
+.kl{font-size:11px;color:var(--dim);font-family:var(--mono);letter-spacing:1px;margin-bottom:5px}
+#key-in{width:100%;padding:10px 12px;background:#040c15;border:1px solid var(--border);border-radius:8px;color:var(--bright);font-size:13px;font-family:var(--mono);outline:none;margin-bottom:8px}
+#save-btn{width:100%;padding:11px;border-radius:8px;border:none;background:var(--accent);color:#fff;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:8px}
+#close-btn{width:100%;padding:11px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--dim);font-size:13px;cursor:pointer}
+#ks{font-size:11px;padding:6px 10px;border-radius:6px;margin-bottom:10px;display:none}
+#ks.ok{background:#00d97e22;color:var(--green);border:1px solid #00d97e44;display:block}
+#ks.err{background:#f03e3e22;color:var(--red);border:1px solid #f03e3e44;display:block}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="header">
+  <div id="logo">📈</div>
+  <div id="title"><h1>트레이딩 AI 비서</h1><p>KOREA MARKET · KOSPI/KOSDAQ</p></div>
+  <button id="settings-btn" onclick="openModal()">⚙️</button>
+</div>
+<div id="market-bar"><div id="market-scroll">
+  <span class="mi"><span class="mn">KOSPI</span><span class="mv">2,634.82</span><span class="up">+0.47%</span></span>
+  <span class="mi"><span class="mn">KOSDAQ</span><span class="mv">742.16</span><span class="dn">-0.43%</span></span>
+  <span class="mi"><span class="mn">USD/KRW</span><span class="mv">1,347.50</span><span class="dn">+0.17%</span></span>
+  <span class="mi"><span class="mn">삼성전자</span><span class="mv">74,800</span><span class="up">+1.22%</span></span>
+  <span class="mi"><span class="mn">SK하이닉스</span><span class="mv">188,500</span><span class="up">+2.45%</span></span>
+  <span class="mi"><span class="mn">NAVER</span><span class="mv">182,000</span><span class="dn">-0.82%</span></span>
+  <span class="mi"><span class="mn">카카오</span><span class="mv">43,200</span><span class="dn">-1.37%</span></span>
+  <span class="mi"><span class="mn">KOSPI</span><span class="mv">2,634.82</span><span class="up">+0.47%</span></span>
+  <span class="mi"><span class="mn">KOSDAQ</span><span class="mv">742.16</span><span class="dn">-0.43%</span></span>
+  <span class="mi"><span class="mn">USD/KRW</span><span class="mv">1,347.50</span><span class="dn">+0.17%</span></span>
+  <span class="mi"><span class="mn">삼성전자</span><span class="mv">74,800</span><span class="up">+1.22%</span></span>
+  <span class="mi"><span class="mn">SK하이닉스</span><span class="mv">188,500</span><span class="up">+2.45%</span></span>
+  <span class="mi"><span class="mn">NAVER</span><span class="mv">182,000</span><span class="dn">-0.82%</span></span>
+  <span class="mi"><span class="mn">카카오</span><span class="mv">43,200</span><span class="dn">-1.37%</span></span>
+</div></div>
+<div id="tabs">
+  <button class="tab active" onclick="switchTab('chat',this)">💬 AI채팅</button>
+  <button class="tab" onclick="switchTab('strategy',this)">⚡ 전략</button>
+  <button class="tab" onclick="switchTab('journal',this)">📒 일지</button>
+  <button class="tab" onclick="switchTab('stats',this)">📊 통계</button>
+</div>
+<div id="content">
+<div id="tab-chat" class="tc active">
+  <div id="stock-search">
+    <input id="stock-input" placeholder="종목명 입력 후 AI 분석..."/>
+    <button id="stock-btn" onclick="analyzeStock()">분석</button>
+  </div>
+  <div id="quick-btns">
+    <button class="qb" onclick="qs('오늘 한국 주식시장 시황 분석해줘. KOSPI/KOSDAQ 동향, 주도섹터, 주목테마, 오늘의 전략 포함.')">📰 오늘시황</button>
+    <button class="qb" onclick="qs('모멘텀 단기매매 전략 구체적으로 알려줘. 종목 선별 기준, 진입 타이밍, 손절/익절 원칙 포함.')">⚡ 모멘텀</button>
+    <button class="qb" onclick="qs('갭매매 전략 설명해줘. 갭 종류별 대응법, 진입 시점, 리스크 관리법 포함.')">🎯 갭매매</button>
+    <button class="qb" onclick="qs('RSI, MACD, 볼린저밴드, 이동평균을 단기 트레이딩에서 어떻게 조합해서 매매 신호를 포착하는지 알려줘.')">📊 기술분석</button>
+    <button class="qb" onclick="qs('단기 트레이딩 리스크 관리 원칙 알려줘. 포지션 사이징, 손절, 일일 손실 한도, 심리 관리 포함.')">🛡️ 리스크</button>
+    <button class="qb" onclick="qs('현재 한국 주식시장 주요 테마들과 대표 종목, 매매 접근법 알려줘.')">🔥 테마주</button>
+  </div>
+  <div id="messages">
+    <div id="empty"><div class="ei">🤖</div><h2>트레이딩 AI 비서</h2><p>위 버튼을 누르거나<br>종목명을 입력해서 분석 요청하세요</p></div>
+  </div>
+  <div id="input-bar">
+    <input id="chat-input" placeholder="질문을 입력하세요..." onkeydown="if(event.key==='Enter')send()"/>
+    <button id="send-btn" onclick="send()">➤</button>
+  </div>
+</div>
+<div id="tab-strategy" class="tc">
+  <div id="strategy-wrap">
+    <div style="font-size:11px;color:var(--dim);margin-bottom:10px;font-family:var(--mono)">단기매매 핵심 전략 · 터치시 상세보기</div>
+    <div class="sc"><div class="sh" onclick="tog(this)"><span class="st">⚡ 모멘텀 매매</span><span class="stag th">고위험</span></div>
+    <div class="sb"><div class="sr"><span class="sl">조건</span><span class="sv">거래량 급증(평균 3배↑) + 주가 상승 초입</span></div>
+    <div class="sr"><span class="sl">진입</span><span class="sv">눌림목 확인 후 반등 시 진입 (5분봉)</span></div>
+    <div class="sr"><span class="sl">손절</span><span class="sv">진입가 -3~4% 이탈 시 즉시 손절</span></div>
+    <div class="sr"><span class="sl">익절</span><span class="sv">+5~8% 1차 절반 매도, 나머지 트레일링</span></div>
+    <button class="aab" onclick="qs('모멘텀 매매 전략을 더 자세히 실전 예시 포함해서 알려줘.')">🤖 AI에게 더 물어보기</button></div></div>
+    <div class="sc"><div class="sh" onclick="tog(this)"><span class="st">🌅 갭 매매</span><span class="stag tm">중위험</span></div>
+    <div class="sb"><div class="sr"><span class="sl">조건</span><span class="sv">전일 대비 3%↑ 갭상승 시가 형성</span></div>
+    <div class="sr"><span class="sl">진입</span><span class="sv">9:00~9:05 첫 캔들 방향 확인 후 진입</span></div>
+    <div class="sr"><span class="sl">손절</span><span class="sv">갭 채움(전일 종가) 시 즉시 손절</span></div>
+    <div class="sr"><span class="sl">익절</span><span class="sv">갭 크기의 1.5배 도달 시 익절</span></div>
+    <button class="aab" onclick="qs('갭매매 전략을 더 자세히 알려줘. 갭의 종류와 각각 어떻게 대응해야 하는지 포함.')">🤖 AI에게 더 물어보기</button></div></div>
+    <div class="sc"><div class="sh" onclick="tog(this)"><span class="st">📊 눌림목 매매</span><span class="stag tl">저위험</span></div>
+    <div class="sb"><div class="sr"><span class="sl">조건</span><span class="sv">상승추세 중 20일선 또는 지지선 눌림</span></div>
+    <div class="sr"><span class="sl">진입</span><span class="sv">지지선 확인 후 반등 첫 양봉 시 진입</span></div>
+    <div class="sr"><span class="sl">손절</span><span class="sv">지지선 -2% 이탈 시 손절</span></div>
+    <div class="sr"><span class="sl">익절</span><span class="sv">직전 고점 -1% 구간에서 익절</span></div>
+    <button class="aab" onclick="qs('눌림목 매매 전략을 구체적으로 알려줘.')">🤖 AI에게 더 물어보기</button></div></div>
+    <div style="font-size:11px;color:var(--dim);text-align:center;padding:10px">⚠️ 모든 투자는 본인 책임입니다.</div>
+  </div>
+</div>
+<div id="tab-journal" class="tc">
+  <div id="journal-wrap">
+    <div class="g2">
+      <div><div class="fl">날짜</div><input type="date" class="fi" id="jd"/></div>
+      <div><div class="fl">종목명</div><input type="text" class="fi" id="jt" placeholder="삼성전자"/></div>
+      <div><div class="fl">진입가(원)</div><input type="number" class="fi" id="je" placeholder="74500" oninput="upPnL()"/></div>
+      <div><div class="fl">청산가(원)</div><input type="number" class="fi" id="jx" placeholder="76200" oninput="upPnL()"/></div>
+      <div><div class="fl">수량(주)</div><input type="number" class="fi" id="jq" placeholder="100" oninput="upPnL()"/></div>
+      <div><div class="fl">결과</div><select class="fi" id="jr" style="background:#040c15"><option value="">선택</option><option>✅ 익절</option><option>❌ 손절</option><option>⬜ 본전</option></select></div>
+    </div>
+    <div id="pnl-preview"><span style="font-size:11px;color:var(--dim)">예상 손익</span><span id="pnl-val">—</span></div>
+    <div style="margin-bottom:10px"><div class="fl">매매 이유</div><textarea class="fi" id="jreason" rows="2" placeholder="왜 진입했나요?"></textarea></div>
+    <div style="margin-bottom:10px"><div class="fl">배운 점</div><textarea class="fi" id="jmemo" rows="2" placeholder="다음엔 어떻게 할까요?"></textarea></div>
+    <button id="sub-journal" onclick="subJournal()">🤖 AI 피드백 받기</button>
+    <div id="fb-box"><div id="fb-title">🤖 AI 매매 분석</div><div id="fb-text"></div></div>
+  </div>
+</div>
+<div id="tab-stats" class="tc">
+  <div id="stats-wrap">
+    <div class="sg">
+      <div class="scard"><div class="sicon">📋</div><div class="sval" id="s-total" style="color:var(--accent)">0</div><div class="slbl">총매매횟수</div></div>
+      <div class="scard"><div class="sicon">🎯</div><div class="sval" id="s-wr" style="color:var(--dim)">-%</div><div class="slbl">승률</div></div>
+      <div class="scard"><div class="sicon">⚡</div><div class="sval" id="s-wl" style="color:var(--text)">0W/0L</div><div class="slbl">승/패</div></div>
+      <div class="scard"><div class="sicon">💰</div><div class="sval" id="s-pnl" style="color:var(--dim)">0원</div><div class="slbl">총손익</div></div>
+    </div>
+    <div style="background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden">
+      <div style="padding:10px 14px;border-bottom:1px solid var(--border);font-size:11px;font-weight:800;color:var(--accent);letter-spacing:1px">매매 기록</div>
+      <div id="trade-rows"><div class="el">매매일지를 작성하면 여기 표시됩니다 📊</div></div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+<div id="modal"><div id="sheet">
+  <h2>⚙️ 설정</h2>
+  <div class="kh">API 키가 없으면 <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> 에서 발급받으세요.<br>키는 이 기기에만 저장됩니다.</div>
+  <div class="kl">ANTHROPIC API KEY</div>
+  <input type="password" id="key-in" placeholder="sk-ant-..."/>
+  <div id="ks"></div>
+  <button id="save-btn" onclick="saveKey()">저장하기</button>
+  <button id="close-btn" onclick="closeModal()">닫기</button>
+</div></div>
+<script>
+const SYS=`당신은 대한민국 주식 단기 트레이딩 전문 AI 비서입니다. 영웅문 HTS 사용자를 위한 전문 분석을 제공합니다. 전문 분야: KOSPI/KOSDAQ 단기 트레이딩, 기술적 분석(RSI/MACD/볼린저밴드/이동평균), 모멘텀·갭·테마 매매, 리스크 관리. 응답규칙: 항상 한국어. 핵심만 간결하게. 이모지 활용. 수치는 구체적으로. 반드시 투자는 본인 책임 명시.`;
+let hist=[],journals=[],busy=false;
+function getKey(){return localStorage.getItem('tkey')||''}
+function saveKey(){const k=document.getElementById('key-in').value.trim();if(!k.startsWith('sk-ant-')){setKS('올바른 API 키 형식이 아닙니다',false);return}localStorage.setItem('tkey',k);setKS('✅ 저장되었습니다!',true);setTimeout(closeModal,1200)}
+function setKS(m,ok){const e=document.getElementById('ks');e.textContent=m;e.className=ok?'ok':'err'}
+function openModal(){const k=getKey();if(k)document.getElementById('key-in').value=k;document.getElementById('modal').classList.add('open')}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+function switchTab(id,btn){document.querySelectorAll('.tc').forEach(e=>e.classList.remove('active'));document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');btn.classList.add('active')}
+function tog(h){h.nextElementSibling.classList.toggle('open')}
+function qs(t){switchTab('chat',document.querySelector('.tab'));doChat(t)}
+function analyzeStock(){const v=document.getElementById('stock-input').value.trim();if(!v)return;document.getElementById('stock-input').value='';doChat(v+' 종목을 단기 트레이딩 관점에서 분석해줘. 기술적 신호, 진입가/손절가/목표가, 주의사항 포함.')}
+function send(){if(busy)return;const i=document.getElementById('chat-input');const t=i.value.trim();if(!t)return;i.value='';doChat(t)}
+async function doChat(text){
+  const key=getKey();if(!key){openModal();return}
+  const emp=document.getElementById('empty');if(emp)emp.remove();
+  hist.push({role:'user',content:text});addMsg('user',text);
+  const aid='m'+Date.now();addMsg('ai','',aid);
+  busy=true;document.getElementById('send-btn').disabled=true;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:SYS,stream:true,messages:hist})});
+    const rd=r.body.getReader();const dc=new TextDecoder();let full='';
+    while(true){const{done,value}=await rd.read();if(done)break;
+      for(const ln of dc.decode(value).split('\n')){if(!ln.startsWith('data: '))continue;
+        try{const d=JSON.parse(ln.slice(6));if(d.type==='content_block_delta'&&d.delta?.text){full+=d.delta.text;const b=document.getElementById(aid);if(b){b.innerHTML=esc(full)+'<span class="cursor"></span>';scrollChat()}}}catch{}}}
+    const b=document.getElementById(aid);if(b)b.innerHTML=esc(full);
+    hist.push({role:'assistant',content:full});
+  }catch(e){const b=document.getElementById(aid);if(b)b.textContent='⚠️ 오류가 발생했습니다. API 키를 확인해주세요.'}
+  busy=false;document.getElementById('send-btn').disabled=false;
+}
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')}
+function addMsg(type,text,id){
+  const msgs=document.getElementById('messages');
+  const w=document.createElement('div');w.className='msg'+(type==='user'?' user':'');
+  if(type==='ai')w.innerHTML=`<div class="av">🤖</div><div class="bubble ai" id="${id||''}">${text}</div>`;
+  else w.innerHTML=`<div class="bubble user">${esc(text)}</div>`;
+  msgs.appendChild(w);scrollChat();
+}
+function scrollChat(){const m=document.getElementById('messages');m.scrollTop=m.scrollHeight}
+function upPnL(){
+  const e=parseFloat(document.getElementById('je').value);
+  const x=parseFloat(document.getElementById('jx').value);
+  const q=parseFloat(document.getElementById('jq').value)||1;
+  const el=document.getElementById('pnl-val');
+  if(e&&x){const p=(x-e)*q;const pc=((x-e)/e*100).toFixed(2);el.textContent=(p>=0?'+':'')+Math.round(p).toLocaleString()+'원 ('+pc+'%)';el.style.color=p>=0?'var(--green)':'var(--red)'}
+  else{el.textContent='—';el.style.color='var(--dim)'}
+}
+async function subJournal(){
+  const key=getKey();if(!key){openModal();return}
+  const t=document.getElementById('jt').value;const e=document.getElementById('je').value;const x=document.getElementById('jx').value;
+  if(!t||!e||!x){alert('종목명, 진입가, 청산가는 필수입니다.');return}
+  const q=parseFloat(document.getElementById('jq').value)||1;
+  const p=(parseFloat(x)-parseFloat(e))*q;const pc=((parseFloat(x)-parseFloat(e))/parseFloat(e)*100).toFixed(2);
+  const btn=document.getElementById('sub-journal');btn.disabled=true;btn.textContent='🤖 분석 중...';
+  const prompt=`매매일지 분석:\n종목:${t} 날짜:${document.getElementById('jd').value}\n진입:${e}원 청산:${x}원 수량:${q}주\n손익:${p>=0?'+':''}${Math.round(p).toLocaleString()}원(${pc}%)\n이유:${document.getElementById('jreason').value}\n메모:${document.getElementById('jmemo').value}\n\n①잘한점 ②아쉬운점 ③다음엔이렇게 — 간결하게 분석해줘.`;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const d=await r.json();const fb=d.content?.map(c=>c.text).join('')||'분석 실패';
+    document.getElementById('fb-text').textContent=fb;document.getElementById('fb-box').style.display='block';
+    journals.push({t,date:document.getElementById('jd').value,e,x,q,p,pc});updStats();
+    ['jt','je','jx','jq','jreason','jmemo'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('jr').value='';upPnL();
+  }catch{document.getElementById('fb-text').textContent='⚠️ 오류';document.getElementById('fb-box').style.display='block'}
+  btn.disabled=false;btn.textContent='🤖 AI 피드백 받기';
+}
+function updStats(){
+  const tot=journals.length;const wins=journals.filter(j=>j.p>0).length;
+  const tpnl=journals.reduce((s,j)=>s+j.p,0);const wr=tot?((wins/tot)*100).toFixed(1):null;
+  document.getElementById('s-total').textContent=tot+'회';
+  document.getElementById('s-wr').textContent=wr?wr+'%':'-%';
+  document.getElementById('s-wr').style.color=wr>=50?'var(--green)':wr?'var(--red)':'var(--dim)';
+  document.getElementById('s-wl').textContent=wins+'W/'+(tot-wins)+'L';
+  document.getElementById('s-pnl').textContent=(tpnl>=0?'+':'')+Math.round(tpnl).toLocaleString()+'원';
+  document.getElementById('s-pnl').style.color=tpnl>=0?'var(--green)':'var(--red)';
+  document.getElementById('trade-rows').innerHTML=journals.length?journals.slice().reverse().map(j=>`<div class="tr"><div><div class="tn">${j.t}</div><div class="td">${j.date}</div></div><div class="tp" style="color:${j.p>=0?'var(--green)':'var(--red)'}">${j.p>=0?'+':''}${Math.round(j.p).toLocaleString()}원<div class="tpc">${parseFloat(j.pc)>=0?'+':''}${j.pc}%</div></div></div>`).join(''):'<div class="el">매매일지를 작성하면 여기 표시됩니다 📊</div>';
+}
+window.onload=()=>{if(!getKey())setTimeout(openModal,500);document.getElementById('jd').value=new Date().toISOString().split('T')[0]};
+</script>
+</body>
+</html>
